@@ -256,40 +256,29 @@ flowchart TD
 AirControl-AI/
 │
 ├── src/
-│   ├── __init__.py
-│   ├── main.py
-│   │
-│   ├── camera/
-│   │   ├── __init__.py
-│   │   └── camera_manager.py
-│   │
-│   ├── hand_tracking/
-│   │   ├── __init__.py
-│   │   └── hand_detector.py
-│   │
-│   ├── gesture/
-│   │   ├── __init__.py
-│   │   ├── gesture_recognizer.py
-│   │   └── gesture_stabilizer.py
-│   │
-│   ├── controller/
-│   │   ├── __init__.py
-│   │   ├── action_controller.py
-│   │   └── computer_controller.py
-│   │
-│   ├── canvas/
-│   │   ├── __init__.py
-│   │   ├── virtual_canvas.py
-│   │   └── canvas_controller.py
-│   │
-│   ├── ui/
-│   │   ├── __init__.py
-│   │   ├── main_window.py
-│   │   └── overlay.py
-│   │
-│   └── utils/
+│   └── aircontrol/
 │       ├── __init__.py
-│       └── config.py
+│       ├── main.py
+│       ├── domain/
+│       │   ├── models/
+│       │   ├── interfaces/
+│       │   ├── services/
+│       │   └── exceptions/
+│       ├── application/
+│       │   ├── use_cases/
+│       │   ├── services/
+│       │   └── dto/
+│       ├── infrastructure/
+│       │   ├── camera/
+│       │   │   └── opencv_camera.py
+│       │   ├── vision/
+│       │   │   └── mediapipe_detector.py
+│       │   └── input/
+│       ├── presentation/
+│       │   ├── windows/
+│       │   ├── widgets/
+│       │   └── overlay/
+│       └── shared/
 │
 ├── assets/
 │   ├── icons/
@@ -382,9 +371,9 @@ Canvas quản lý danh sách các nét vẽ và trạng thái công cụ hiện 
 
 ## 4.2. Module Design – Camera
 
-**File:** `src/camera/camera_manager.py`
+**File:** `src/aircontrol/infrastructure/camera/opencv_camera.py`
 
-**Class:** `CameraManager`
+**Class:** `OpenCVCamera`
 
 ### Trách nhiệm
 
@@ -400,7 +389,7 @@ Canvas quản lý danh sách các nét vẽ và trạng thái công cụ hiện 
 | -------------- | --------------------------- | --------------- | ----------------- |
 | `__init__()`   | camera_index, width, height | None            | Khởi tạo cấu hình |
 | `open()`       | None                        | bool            | Mở camera         |
-| `read_frame()` | None                        | frame hoặc None | Đọc frame         |
+| `read()`       | None                        | frame hoặc None | Đọc frame         |
 | `is_opened()`  | None                        | bool            | Kiểm tra camera   |
 | `release()`    | None                        | None            | Giải phóng camera |
 
@@ -410,7 +399,7 @@ Canvas quản lý danh sách các nét vẽ và trạng thái công cụ hiện 
 Application Start
       |
       v
-Create CameraManager
+Create OpenCVCamera
       |
       v
 Open Camera
@@ -438,9 +427,9 @@ Release Camera on Shutdown
 
 ## 4.3. Module Design – Hand Tracking
 
-**File:** `src/hand_tracking/hand_detector.py`
+**File:** `src/aircontrol/infrastructure/vision/mediapipe_detector.py`
 
-**Class:** `HandDetector`
+**Class:** `MediaPipeHandDetector`
 
 ### Trách nhiệm
 
@@ -1340,40 +1329,29 @@ flowchart TD
 AirControl-AI/
 │
 ├── src/
-│   ├── __init__.py
-│   ├── main.py
-│   │
-│   ├── camera/
-│   │   ├── __init__.py
-│   │   └── camera_manager.py
-│   │
-│   ├── hand_tracking/
-│   │   ├── __init__.py
-│   │   └── hand_detector.py
-│   │
-│   ├── gesture/
-│   │   ├── __init__.py
-│   │   ├── gesture_recognizer.py
-│   │   └── gesture_stabilizer.py
-│   │
-│   ├── controller/
-│   │   ├── __init__.py
-│   │   ├── action_controller.py
-│   │   └── computer_controller.py
-│   │
-│   ├── canvas/
-│   │   ├── __init__.py
-│   │   ├── virtual_canvas.py
-│   │   └── canvas_controller.py
-│   │
-│   ├── ui/
-│   │   ├── __init__.py
-│   │   ├── main_window.py
-│   │   └── overlay.py
-│   │
-│   └── utils/
+│   └── aircontrol/
 │       ├── __init__.py
-│       └── config.py
+│       ├── main.py
+│       ├── domain/
+│       │   ├── models/
+│       │   ├── interfaces/
+│       │   ├── services/
+│       │   └── exceptions/
+│       ├── application/
+│       │   ├── use_cases/
+│       │   ├── services/
+│       │   └── dto/
+│       ├── infrastructure/
+│       │   ├── camera/
+│       │   │   └── opencv_camera.py
+│       │   ├── vision/
+│       │   │   └── mediapipe_detector.py
+│       │   └── input/
+│       ├── presentation/
+│       │   ├── windows/
+│       │   ├── widgets/
+│       │   └── overlay/
+│       └── shared/
 │
 ├── assets/
 │   ├── icons/
@@ -1466,9 +1444,9 @@ Canvas quản lý danh sách các nét vẽ và trạng thái công cụ hiện 
 
 ## 4.2. Module Design – Camera
 
-**File:** `src/camera/camera_manager.py`
+**File:** `src/aircontrol/infrastructure/camera/opencv_camera.py`
 
-**Class:** `CameraManager`
+**Class:** `OpenCVCamera`
 
 ### Trách nhiệm
 
@@ -1484,7 +1462,7 @@ Canvas quản lý danh sách các nét vẽ và trạng thái công cụ hiện 
 | -------------- | --------------------------- | --------------- | ----------------- |
 | `__init__()`   | camera_index, width, height | None            | Khởi tạo cấu hình |
 | `open()`       | None                        | bool            | Mở camera         |
-| `read_frame()` | None                        | frame hoặc None | Đọc frame         |
+| `read()`       | None                        | frame hoặc None | Đọc frame         |
 | `is_opened()`  | None                        | bool            | Kiểm tra camera   |
 | `release()`    | None                        | None            | Giải phóng camera |
 
@@ -1494,7 +1472,7 @@ Canvas quản lý danh sách các nét vẽ và trạng thái công cụ hiện 
 Application Start
       |
       v
-Create CameraManager
+Create OpenCVCamera
       |
       v
 Open Camera
@@ -1522,9 +1500,9 @@ Release Camera on Shutdown
 
 ## 4.3. Module Design – Hand Tracking
 
-**File:** `src/hand_tracking/hand_detector.py`
+**File:** `src/aircontrol/infrastructure/vision/mediapipe_detector.py`
 
-**Class:** `HandDetector`
+**Class:** `MediaPipeHandDetector`
 
 ### Trách nhiệm
 

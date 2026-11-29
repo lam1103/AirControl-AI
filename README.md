@@ -231,40 +231,53 @@ Nếu không xuất hiện lỗi import và các phiên bản hiển thị đún
 AirControl-AI/
 │
 ├── src/
-│   ├── camera/
-│   │   └── camera_manager.py
-│   │
-│   ├── hand_tracking/
-│   │   └── hand_detector.py
-│   │
-│   ├── gesture/
-│   │   ├── gesture_recognizer.py
-│   │   └── gesture_stabilizer.py
-│   │
-│   ├── controller/
-│   │   ├── action_controller.py
-│   │   └── computer_controller.py
-│   │
-│   ├── canvas/
-│   │   ├── virtual_canvas.py
-│   │   └── canvas_controller.py
-│   │
-│   ├── ui/
-│   │   ├── main_window.py
-│   │   └── overlay.py
-│   │
-│   ├── utils/
-│   │   └── config.py
-│   │
-│   └── main.py
+│   └── aircontrol/
+│       ├── __init__.py
+│       ├── main.py
+│       ├── domain/
+│       │   ├── models/
+│       │   ├── interfaces/
+│       │   ├── services/
+│       │   └── exceptions/
+│       ├── application/
+│       │   ├── use_cases/
+│       │   ├── services/
+│       │   └── dto/
+│       ├── infrastructure/
+│       │   ├── camera/
+│       │   │   ├── __init__.py
+│       │   │   └── opencv_camera.py
+│       │   ├── vision/
+│       │   │   ├── __init__.py
+│       │   │   └── mediapipe_detector.py
+│       │   └── input/
+│       ├── presentation/
+│       │   ├── windows/
+│       │   ├── widgets/
+│       │   └── overlay/
+│       └── shared/
+│           └── logging/
 │
 ├── assets/
 │   ├── icons/
-│   └── models/
-│
+│   ├── models/
+│   └── samples/
+├── docs/
+│   ├── Project Architecture Standard v1.0.md
+│   ├── SDD.md
+│   └── SRS.md
+├── scripts/
 ├── tests/
-│
-├── .venv/
+│   ├── unit/
+│   │   ├── domain/
+│   │   └── application/
+│   ├── integration/
+│   │   ├── camera/
+│   │   ├── hand_tracking/
+│   │   └── gesture/
+│   └── e2e/
+├── .github/
+│   └── workflows/
 ├── requirements.txt
 ├── .gitignore
 └── README.md
@@ -272,19 +285,18 @@ AirControl-AI/
 
 ### Chức năng các thư mục
 
-| Thư mục             | Chức năng                       |
-| ------------------- | ------------------------------- |
-| `src/camera`        | Quản lý webcam                  |
-| `src/hand_tracking` | Nhận diện bàn tay               |
-| `src/gesture`       | Phân tích cử chỉ                |
-| `src/controller`    | Điều phối và thực thi hành động |
-| `src/canvas`        | Xử lý bảng vẽ ảo                |
-| `src/ui`            | Giao diện desktop và overlay    |
-| `src/utils`         | Cấu hình và tiện ích            |
-| `assets`            | Lưu hình ảnh, icon và model     |
-| `tests`             | Chứa các bài kiểm thử           |
+| Thư mục                       | Chức năng                                      |
+| ----------------------------- | ---------------------------------------------- |
+| `src/aircontrol/domain`       | Mô hình dữ liệu và quy tắc nghiệp vụ           |
+| `src/aircontrol/application`  | Use case và điều phối luồng xử lý              |
+| `src/aircontrol/infrastructure` | Tích hợp camera, computer vision và thiết bị |
+| `src/aircontrol/presentation` | Giao diện và hiển thị                          |
+| `src/aircontrol/shared`       | Cấu hình và thành phần dùng chung              |
+| `assets`                      | Icon, model và dữ liệu mẫu                     |
+| `docs`                        | SRS, SDD và tài liệu kiến trúc                 |
+| `tests`                       | Unit, integration và end-to-end tests          |
 
-Lưu ý: Cấu trúc trên là cấu trúc mục tiêu. Một số thư mục và file sẽ được tạo dần trong quá trình phát triển từng Phase.
+Lưu ý: Cấu trúc thư mục theo SDD và Project Architecture Standard v1.0. Các module và file khác sẽ được tạo khi triển khai từng Phase.
 
 ---
 
@@ -315,21 +327,21 @@ python --version
 
 ### 5.3. Chạy ứng dụng
 
-Khi file `src/main.py` đã được triển khai:
+Khi entry point `src/aircontrol/main.py` đã được triển khai:
 
 ```powershell
-python -m src.main
+python -m src.aircontrol.main
 ```
 
 Giải thích:
 
 - `python`: Sử dụng Python trong môi trường đang kích hoạt.
 - `-m`: Chạy module Python.
-- `src.main`: Xác định module main trong thư mục src.
+- `src.aircontrol.main`: Xác định entry point của ứng dụng.
 
 Sử dụng cách chạy module giúp quản lý import package nhất quán hơn.
 
-**Lưu ý:** Lệnh này chỉ chạy được sau khi `src/main.py` và các module phụ thuộc đã được triển khai. Trong quá trình phát triển, không phải mọi Phase đều có thể chạy ứng dụng hoàn chỉnh.
+**Lưu ý:** Lệnh này chỉ chạy được sau khi entry point và các module phụ thuộc đã được triển khai. Trong quá trình phát triển, không phải mọi Phase đều có thể chạy ứng dụng hoàn chỉnh.
 
 ---
 
@@ -358,7 +370,7 @@ Mục tiêu:
 Lệnh chạy dự kiến:
 
 ```powershell
-python -m src.main
+python -m src.aircontrol.main
 ```
 
 Kết quả mong đợi:
@@ -456,7 +468,7 @@ Lưu ý: Chỉ cập nhật requirements sau khi đã kiểm tra dependency. Kh�
 ### 7.3. Chạy chương trình
 
 ```powershell
-python -m src.main
+python -m src.aircontrol.main
 ```
 
 ### 7.4. Chạy kiểm thử
@@ -562,10 +574,10 @@ cd C:\Users\84342\AirControl-AI
 Sau đó chạy:
 
 ```powershell
-python -m src.main
+python -m src.aircontrol.main
 ```
 
-Không nên chạy trực tiếp file `src/main.py` nếu chương trình sử dụng package import theo cấu trúc trên.
+Không nên chạy trực tiếp file `src/aircontrol/main.py` nếu chương trình sử dụng package import theo cấu trúc trên.
 
 ---
 
