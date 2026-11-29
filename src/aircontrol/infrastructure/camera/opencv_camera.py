@@ -1,10 +1,12 @@
-"""Camera capture and lifecycle management."""
+import platform
 
 import cv2
 import numpy as np
 
+from ...domain.interfaces.camera_interface import CameraInterface
 
-class OpenCVCamera:
+
+class OpenCVCamera(CameraInterface):
     """Open a webcam, read frames, and release camera resources."""
 
     def __init__(
@@ -24,7 +26,10 @@ class OpenCVCamera:
             return True
 
         self.release()
-        capture = cv2.VideoCapture(self.camera_index)
+        if platform.system() == "Windows":
+            capture = cv2.VideoCapture(self.camera_index, cv2.CAP_DSHOW)
+        else:
+            capture = cv2.VideoCapture(self.camera_index)
         if not capture.isOpened():
             capture.release()
             return False
