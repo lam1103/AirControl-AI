@@ -1,0 +1,14 @@
+# Python virtual environments
+.venv/
+venv/
+ENV/
+
+# Python cache and test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local editor settings
+.vscode/
