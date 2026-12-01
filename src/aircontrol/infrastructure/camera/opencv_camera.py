@@ -12,8 +12,8 @@ class OpenCVCamera(CameraInterface):
     def __init__(
         self,
         camera_index: int = 0,
-        width: int = 640,
-        height: int = 480,
+        width: int = 800,
+        height: int = 600,
     ) -> None:
         self.camera_index = camera_index
         self.width = width
