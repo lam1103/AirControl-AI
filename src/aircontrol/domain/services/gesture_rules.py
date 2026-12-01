@@ -1,6 +1,6 @@
 """Quy tắc nhận diện cử chỉ độc lập với thư viện Computer Vision."""
 
-from math import dist, isfinite
+from math import isfinite, sqrt
 
 from ..models.gesture import GestureType
 from ..models.hand import Hand, Landmark
@@ -32,10 +32,12 @@ class GestureRules:
     @staticmethod
     def calculate_distance(point_a: Landmark, point_b: Landmark) -> float:
         """Tính khoảng cách Euclid 3D giữa hai landmark."""
-        return dist(
-            (point_a.x, point_a.y, point_a.z),
-            (point_b.x, point_b.y, point_b.z),
-        )
+        delta_x = point_a.x - point_b.x
+        delta_y = point_a.y - point_b.y
+        delta_z = point_a.z - point_b.z
+
+        # Dùng công thức Euclid 3D để tính cả độ sâu z của landmark.
+        return sqrt(delta_x**2 + delta_y**2 + delta_z**2)
 
     def get_finger_states(self, hand: Hand) -> tuple[bool, bool, bool, bool, bool]:
         """Trả trạng thái duỗi theo thứ tự ngón cái đến ngón út."""

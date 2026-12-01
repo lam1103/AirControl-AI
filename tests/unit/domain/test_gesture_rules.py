@@ -6,6 +6,17 @@ from src.aircontrol.domain.services.gesture_rules import GestureRules
 
 
 class GestureRulesTests(unittest.TestCase):
+    def test_calculate_distance_uses_all_three_coordinates(self) -> None:
+        point_a = Landmark(1.0, 2.0, 3.0)
+        point_b = Landmark(4.0, 6.0, 15.0)
+
+        self.assertEqual(GestureRules.calculate_distance(point_a, point_b), 13.0)
+        self.assertEqual(
+            GestureRules.calculate_distance(point_b, point_a),
+            GestureRules.calculate_distance(point_a, point_b),
+        )
+        self.assertEqual(GestureRules.calculate_distance(point_a, point_a), 0.0)
+
     def create_hand(self, gesture: str) -> Hand:
         points = [Landmark(0.5, 0.5, 0.0) for _ in range(21)]
         placements = {
