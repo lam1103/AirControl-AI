@@ -27,11 +27,16 @@ class GestureStabilizer:
             return gesture
 
         self._history.append(gesture)
-        occurrences = Counter(
-            item.gesture_type for item in self._history
-        )[gesture.gesture_type]
-        if occurrences >= self._minimum_occurrences:
+        occurrences = Counter(item.gesture_type for item in self._history)
+        if occurrences[gesture.gesture_type] >= self._minimum_occurrences:
             self._stable_gesture = gesture
+        elif (
+            self._stable_gesture is not None
+            and occurrences[self._stable_gesture.gesture_type]
+            < self._minimum_occurrences
+        ):
+            # Không giữ lại cử chỉ cũ nếu nó không còn đủ ổn định trong cửa sổ.
+            self._stable_gesture = None
 
         if self._stable_gesture is not None:
             return self._stable_gesture

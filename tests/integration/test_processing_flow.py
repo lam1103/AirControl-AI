@@ -113,7 +113,7 @@ class ProcessingFlowTests(unittest.TestCase):
             [
                 "Theo doi: CO | so tay: 1",
                 "Tay 1: Right | tin cay: 0.96",
-                "Cu chi: INDEX_UP | tin cay: 0.87",
+                "Gesture hien tai: INDEX_UP | tin cay: 0.87",
             ],
         )
 

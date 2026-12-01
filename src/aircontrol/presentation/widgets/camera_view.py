@@ -45,7 +45,7 @@ def render_camera_view(frame: np.ndarray, result: FrameResult) -> np.ndarray:
         for index, hand in enumerate(result.hands, start=1)
     )
     status_lines.append(
-        f"Cu chi: {result.gesture.gesture_type.value} | "
+        f"Gesture hien tai: {result.gesture.gesture_type.value} | "
         f"tin cay: {result.gesture.confidence:.2f}"
     )
 
