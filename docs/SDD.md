@@ -829,6 +829,7 @@ Trách nhiệm:
 - Hiển thị hình ảnh camera.
 - Hiển thị trạng thái phát hiện bàn tay.
 - Hiển thị landmarks nếu chế độ debug được bật.
+- Hiển thị gesture hiện tại và độ tin cậy từ kết quả xử lý frame.
 
 ## 9.3. Overlay
 

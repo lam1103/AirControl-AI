@@ -39,8 +39,8 @@ class GestureRules:
         # Dùng công thức Euclid 3D để tính cả độ sâu z của landmark.
         return sqrt(delta_x**2 + delta_y**2 + delta_z**2)
 
-    def get_finger_states(self, hand: Hand) -> tuple[bool, bool, bool, bool, bool]:
-        """Trả trạng thái duỗi theo thứ tự ngón cái đến ngón út."""
+    def get_finger_states(self, hand: Hand) -> dict[str, bool]:
+        """Trả trạng thái từng ngón theo tên; True là mở, False là gập."""
         points = hand.landmarks
         wrist = points[_WRIST]
         finger_pairs = (
@@ -49,37 +49,86 @@ class GestureRules:
             (_RING_PIP, _RING_TIP),
             (_PINKY_PIP, _PINKY_TIP),
         )
+        # Đầu ngón xa cổ tay hơn khớp PIP thì xem ngón đó đang duỗi.
         fingers_extended = tuple(
             self.calculate_distance(wrist, points[tip])
             > self.calculate_distance(wrist, points[pip])
             for pip, tip in finger_pairs
         )
 
-        # So sánh khoảng cách quanh khớp út để giảm phụ thuộc vào kích thước bàn tay.
+        # Ngón cái duỗi khi đầu ngón vượt ra ngoài khớp IP theo hướng khớp út.
         thumb_extended = self.calculate_distance(
             points[_THUMB_TIP], points[_PINKY_MCP]
         ) > self.calculate_distance(points[_THUMB_IP], points[_PINKY_MCP])
-        return (thumb_extended, *fingers_extended)
+        return {
+            "thumb": thumb_extended,
+            "index": fingers_extended[0],
+            "middle": fingers_extended[1],
+            "ring": fingers_extended[2],
+            "pinky": fingers_extended[3],
+        }
+
+    def is_pinch(self, hand: Hand) -> bool:
+        """Kiểm tra đầu ngón cái và ngón trỏ có chụm gần nhau hay không."""
+        points = hand.landmarks
+        palm_scale = self.calculate_distance(points[_WRIST], points[_MIDDLE_MCP])
+        if palm_scale == 0:
+            return False
+
+        fingertip_distance = self.calculate_distance(
+            points[_THUMB_TIP], points[_INDEX_TIP]
+        )
+        # Chuẩn hóa theo lòng bàn tay để ngưỡng pinch ít phụ thuộc kích thước tay.
+        return fingertip_distance / palm_scale <= self._pinch_distance_ratio
+
+    def is_fist(self, hand: Hand) -> bool:
+        """Kiểm tra nắm tay khi cả năm ngón đều được xác định là gập."""
+        return self._all_fingers_folded(self.get_finger_states(hand))
+
+    def is_open_palm(self, hand: Hand) -> bool:
+        """Kiểm tra bàn tay mở khi cả năm ngón đều được xác định là duỗi."""
+        return self._all_fingers_extended(self.get_finger_states(hand))
+
+    def is_two_fingers(self, hand: Hand) -> bool:
+        """Kiểm tra chỉ ngón trỏ và ngón giữa đang mở."""
+        return self._is_two_finger_pattern(self.get_finger_states(hand))
+
+    @staticmethod
+    def _all_fingers_folded(states: dict[str, bool]) -> bool:
+        """Trả về True khi tất cả trạng thái ngón tay đều là gập."""
+        return not any(states.values())
+
+    @staticmethod
+    def _all_fingers_extended(states: dict[str, bool]) -> bool:
+        """Trả về True khi cả năm trạng thái ngón tay đều là mở."""
+        return all(states.values())
+
+    @staticmethod
+    def _is_two_finger_pattern(states: dict[str, bool]) -> bool:
+        """Chỉ chấp nhận ngón trỏ và ngón giữa mở, ba ngón còn lại gập."""
+        return (
+            states["index"]
+            and states["middle"]
+            and not states["thumb"]
+            and not states["ring"]
+            and not states["pinky"]
+        )
 
     def recognize(self, hand: Hand) -> GestureType:
         """Trả loại cử chỉ phù hợp nhất với một bàn tay."""
-        points = hand.landmarks
-        palm_scale = self.calculate_distance(points[_WRIST], points[_MIDDLE_MCP])
-        if palm_scale > 0:
-            pinch_ratio = (
-                self.calculate_distance(points[_THUMB_TIP], points[_INDEX_TIP])
-                / palm_scale
-            )
-            if pinch_ratio <= self._pinch_distance_ratio:
-                return GestureType.PINCH
+        if self.is_pinch(hand):
+            return GestureType.PINCH
 
         states = self.get_finger_states(hand)
-        if all(states):
+        if self._all_fingers_extended(states):
             return GestureType.OPEN_PALM
-        if not any(states):
+        if self._all_fingers_folded(states):
             return GestureType.FIST
-        if states == (False, True, False, False, False):
+        open_finger_count = sum(states.values())
+        # INDEX_UP chỉ hợp lệ khi ngón trỏ là ngón duy nhất đang mở.
+        if states["index"] and open_finger_count == 1:
             return GestureType.INDEX_UP
-        if states == (False, True, True, False, False):
+        # Chỉ phân loại hai ngón khi đúng ngón trỏ và ngón giữa đang mở.
+        if self._is_two_finger_pattern(states):
             return GestureType.TWO_FINGERS
         return GestureType.NONE
